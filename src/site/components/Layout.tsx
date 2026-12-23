@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ChevronDown, Menu, X } from 'lucide-react'
+import { ChevronDown, LogIn, Menu, X } from 'lucide-react'
 import { NAV, PRODUCTS, PRODUCT_STAGE, SEO, SITE } from '../data/config'
 import { analyticsEnabled, getConsent, initAnalytics, setConsent, track } from '../lib/analytics'
 
@@ -72,6 +72,7 @@ export function SiteLayout() {
               </div>
             ) : n.to === '/' ? null : <NavLink key={n.to} to={n.to}>{n.label === 'Sıkça Sorulan Sorular' ? 'SSS' : n.label}</NavLink>)}
             <Link to="/iletisim" className="sbtn primary cta">Ücretsiz Demo Talep Et</Link>
+            <a href="/panel" className="sbtn line cta panel-btn" title="Bayi ve yönetici paneli girişi" aria-label="Panel girişi (bayi ve yönetici)"><LogIn size={18} aria-hidden /> Panel</a>
           </nav>
           <button className="burger" aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'} aria-expanded={open} aria-controls="mobil-menu" onClick={() => setOpen(!open)}>
             {open ? <X size={26} aria-hidden /> : <Menu size={26} aria-hidden />}
@@ -85,6 +86,7 @@ export function SiteLayout() {
             </div>
           ) : <Link key={n.to} to={n.to}>{n.label}</Link>)}
           <Link to="/iletisim" className="sbtn primary block">Ücretsiz Demo Talep Et</Link>
+          <a href="/panel" className="sbtn line block"><LogIn size={20} aria-hidden /> Bayi ve Yönetici Paneli Girişi</a>
         </nav>
       </header>
 

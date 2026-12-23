@@ -2,7 +2,7 @@
 // Yollar ve kurallar docs/API.md ile aynıdır; gerçek güvenlik backend'de uygulanır.
 import {
   ALL_PERMISSIONS, AuditEntry, Campaign, Customer, DEALER_DEFAULTS, Dealer, DealerPerformance, Device, Message,
-  Payment, Permission, Stats, User,
+  Payment, Permission, Stats, User, planForHives, planListPrice,
 } from './types'
 
 interface Db {
@@ -10,7 +10,7 @@ interface Db {
   campaigns: Campaign[]; devices: Device[]; messages: Message[]; audit: AuditEntry[]
 }
 
-const KEY = 'beebak-demo-v2'
+const KEY = 'beebak-demo-v3'
 export const DEMO_PASSWORD = 'BeeBak!2027'
 
 export class ApiError extends Error {
@@ -58,9 +58,9 @@ function buildSeed(): Db {
   const statuses: Customer['accountStatus'][] = ['ACTIVE', 'ACTIVE', 'ACTIVE', 'ACTIVE', 'TRIAL', 'LEAD', 'PAST_DUE', 'ACTIVE', 'SUSPENDED', 'ACTIVE', 'CANCELLED', 'ACTIVE']
   const customers: Customer[] = names.map((fullName, i) => {
     const [city, district, lat, lng, d] = places[i % places.length]
-    const plan = i % 3 === 0 ? 'PRO' : 'MINI'
-    const hiveCount = [60, 80, 120, 150, 200, 250][i % 6]
-    const sensor = plan === 'PRO' ? 10 : Math.round(hiveCount / 10)
+    const hiveCount = [40, 80, 120, 150, 200, 250][i % 6]
+    const plan = planForHives(hiveCount)
+    const sensor = plan === 'START' ? 3 : plan === 'PRO' ? 10 : 20
     const start = `2027-${String((i % 9) + 1).padStart(2, '0')}-01`
     return {
       id: `cust-${i + 1}`, barcode: `BBK-${code(8, rnd)}`, type: 'INDIVIDUAL', fullName, companyName: null,
@@ -71,7 +71,7 @@ function buildSeed(): Db {
       address: { line: `${pick(['Çam', 'Kestane', 'Ihlamur', 'Kekik'])} Mah. ${1 + (i % 40)}. Sok. No:${1 + (i % 25)}`, district, city, postalCode: String(10000 + i * 913).slice(0, 5), country: 'TR' },
       location: { lat: +(lat + (rnd() - 0.5) * 0.1).toFixed(4), lng: +(lng + (rnd() - 0.5) * 0.1).toFixed(4) },
       isMigratory: i % 2 === 0, hiveCount, sensorHiveCount: sensor, plan,
-      subscriptionFee: plan === 'PRO' ? 1199 : sensor * 36, currency: 'USD', billingCycle: 'YEARLY',
+      subscriptionFee: planListPrice(plan), currency: 'USD', billingCycle: 'YEARLY',
       paymentMethod: pick(['BANK_TRANSFER', 'CREDIT_CARD', 'DIRECT_DEBIT']), paymentDay: 15, iban: null, invoiceTitle: null,
       accountStatus: statuses[i % statuses.length], contractStart: start, contractEnd: addYears(start, 3), contractYears: 3, autoRenew: true,
       campaignCode: i % 4 === 0 ? 'PILOT2027' : null, dealerId: `dealer-${d + 1}`,
@@ -99,7 +99,7 @@ function buildSeed(): Db {
   customers.filter((c) => !['LEAD', 'CANCELLED'].includes(c.accountStatus)).forEach((c, ci) => {
     devices.push({ id: uid(), serial: `HUB-${String(100 + ci).padStart(6, '0')}`, devEui: '', type: 'HUB', firmware: '1.0.3', status: 'ACTIVE', batteryPct: 80 + (ci % 20), lastSeenAt: now, customerId: c.id, createdAt: now })
     for (let k = 0; k < Math.min(c.sensorHiveCount, 4); k++) {
-      const pro = c.plan === 'PRO' && k < 3
+      const pro = c.plan !== 'START' && k < 3
       devices.push({ id: uid(), serial: `${pro ? 'PRO' : 'MIN'}-${String(ci * 10 + k + 1000).padStart(6, '0')}`, devEui: `70B3D57ED00${code(5, rnd)}`, type: pro ? 'PRO' : 'MINI', firmware: '1.2.0', status: k === 3 && ci % 5 === 0 ? 'OFFLINE' : 'ACTIVE', batteryPct: 55 + Math.floor(rnd() * 45), lastSeenAt: now, customerId: c.id, createdAt: now })
     }
   })

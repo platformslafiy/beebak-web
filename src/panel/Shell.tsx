@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { DEMO } from './api'
 import { DEMO_PASSWORD, resetDemo } from './mock'
-import { Dealer, DealerPerformance, Permission, Stats } from './types'
+import { Dealer, DealerPerformance, Permission, Stats, planName } from './types'
 import { ErrorBox, money, Pill, useAuth, useData } from './ui'
 
 export function Login() {
@@ -156,7 +156,7 @@ export function Dashboard() {
           <div className="hbar" style={{ gridTemplateColumns: '1fr auto' }}><span>Sensörlü kovan</span><b className="num">{s.hives.total}</b></div>
           <div className="hbar" style={{ gridTemplateColumns: '1fr auto' }}><span>Uyarı veren kovan</span><b className="num">{s.hives.alert}</b></div>
           <div className="hbar" style={{ gridTemplateColumns: '1fr auto' }}><span>Bu ay AI fotoğraf muayenesi</span><b className="num">{s.inspectionsThisMonth}</b></div>
-          {s.byPlan.map((p) => <div key={p.plan} className="hbar" style={{ gridTemplateColumns: '1fr auto' }}><span>{p.plan === 'PRO' ? 'Pro' : 'Mini'} plan</span><b className="num">{p.customers}</b></div>)}
+          {s.byPlan.map((p) => <div key={p.plan} className="hbar" style={{ gridTemplateColumns: '1fr auto' }}><span>{planName(p.plan)} paketi</span><b className="num">{p.customers}</b></div>)}
           {isAdmin && <div className="hbar" style={{ gridTemplateColumns: '1fr auto' }}><span>Aktif bayi</span><b className="num">{s.dealers.active}</b></div>}
         </div>
       </div>
