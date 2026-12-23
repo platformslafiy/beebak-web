@@ -190,6 +190,7 @@ function stats(db: Db, u: User): Stats {
 
 const DEALER_LOCKED: (keyof Customer)[] = ['subscriptionFee', 'dealerId', 'currency']
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- sahte API her uç için farklı gövde alır ve döndürür
 export async function mockRequest(method: string, path: string, body: any, token: string | null): Promise<any> {
   await new Promise((r) => setTimeout(r, 120))
   const db = load()

@@ -2,18 +2,47 @@
 
 BeeBak'ın web sitesi (**beebak.com**) ve yönetici / bayi paneli.
 
-- **Pazarlama sitesi** – whitepaper formatında ana sayfa (yatırımcı sunumunun içeriği, görselleri ve renkleri), Teknoloji, Kurucular, Bayilik başvurusu, İletişim, KVKK.
+- **Site** – arıcıya dönük, mobil öncelikli tanıtım sitesi: Ana Sayfa, Nasıl Çalışır?, Çözümlerimiz (IoT / AI / Market), Kazancını Hesapla, Paketler, SSS, Hakkımızda, İletişim, Bayilik, KVKK.
 - **Panel** (`/panel`) – Özet, Müşteriler (kayıt ekranı, barkod, abonelik, ödeme geçmişi, cihazlar, mobil hesap), Ödemeler, Kampanyalar, Cihazlar, Bayiler, Kullanıcılar ve yetkiler, Gelen mesajlar, İşlem kaydı, Bayilik ekranım.
 
-Teknoloji: Vite + React + TypeScript, statik çıktı (GitHub Pages).
+Teknoloji: Vite + React + TypeScript, statik çıktı (GitHub Pages). Site sayfaları derlemede önceden HTML olarak üretilir (prerender); panel ayrı bir paket olarak yalnızca `/panel` altında yüklenir.
 
 ## Çalıştırma
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # dist/ klasörüne üretir
+npm run typecheck  # tip denetimi
+npm run lint       # ESLint
+npm test           # hesaplayıcı ve fiyat testleri (vitest)
+npm run build      # dist/ klasörüne üretir (tip denetimi + derleme + ön oluşturma + sitemap)
+npm run preview    # derlenmiş siteyi yerelde açar
 ```
+
+## Site ayarları: tek merkez
+
+Fiyatlar, paket içerikleri, ürün özellikleri, "Pilot aşamasında / Yakında" etiketleri, hesaplayıcı varsayımları, örnek kazanç tablosu, harita bölgeleri, SSS, kurucular, menü ve sayfa başlıkları **yalnızca** `src/site/data/config.ts` dosyasından değişir.
+
+- Bir özelliğin durumunu değiştirmek için ilgili satırdaki `status` / `stage` değerini (`'PILOT'`, `'SOON'`) değiştirin veya kaldırın.
+- Örnek tablo (`EXAMPLE`) ile hesap motoru (`src/site/lib/calc.ts`) testlerle birbirine bağlıdır; biri değişirse `npm test` uyarır.
+
+### Ortam değişkenleri (hepsi isteğe bağlı)
+
+Yerelde `.env.local`, yayında GitHub **Settings → Secrets and variables → Actions → Variables**. Örnek: `.env.example`.
+Bu değerler tarayıcıya giden pakete gömülür; **gizli anahtar koymayın**.
+
+| Değişken | Ne yapar | Boşsa |
+|---|---|---|
+| `VITE_API_URL` | Backend adresi (ör. `https://api.beebak.com/api/v1`) | Formlar ziyaretçinin e‑posta uygulamasını açar ve "gönderildi" demez; panel demo modunda çalışır |
+| `VITE_WHATSAPP_NUMBER` | WhatsApp numarası, yalnız rakam (ör. `905xxxxxxxxx`) | WhatsApp düğmeleri hiç gösterilmez |
+| `VITE_USD_TRY`, `VITE_USD_TRY_DATE` | Hesaplayıcının varsayılan dolar kuru ve tarihi | Kullanıcı kuru kendi girer; girene kadar sonuç dolar kalır |
+| `VITE_GA_ID` | Google Analytics 4 ölçüm kimliği | Hiçbir istatistik toplanmaz, izin çubuğu çıkmaz |
+
+İstatistik yalnızca ziyaretçi izin verirse yüklenir. Olaylar (`hero_calculator_click`, `calculator_started`, `demo_requested` …) `src/site/lib/analytics.ts` içindedir; kişisel bilgi ve hesap tutarları gönderilmez.
+
+### Talep formu
+
+`/iletisim` formu `POST {VITE_API_URL}/public/demo-request` adresine gönderir (bkz. `beebak-be`). Sunucu kaydı onaylamadan başarı mesajı gösterilmez.
 
 ## Demo modu ve backend bağlantısı
 
@@ -26,7 +55,6 @@ npm run build      # dist/ klasörüne üretir
 
 Backend (`beebak-be`) yayına alındığında GitHub'da **Settings → Secrets and variables → Actions → Variables** altına
 `VITE_API_URL = https://api.beebak.com/api/v1` ekleyin; sonraki yayında panel gerçek API'ye bağlanır, demo hesapları devre dışı kalır.
-İletişim ve bayilik formları demo modunda ziyaretçinin e‑posta uygulamasını (`info@beebak.com`) açar; backend bağlanınca doğrudan API'ye kaydeder.
 
 > Bu depo herkese açıktır. Buraya hiçbir şifre, API anahtarı veya gerçek müşteri verisi konmamalıdır.
 > Yetki kontrolleri arayüzde yalnızca görünümü düzenler; asıl güvenlik backend'de uygulanır.
@@ -83,15 +111,20 @@ nslookup beebak.com          # 185.199.108–111.153 dönmeli
 nslookup www.beebak.com      # platformslafiy.github.io dönmeli
 ```
 
-Not: Site tek sayfa uygulamasıdır; `/kurucular` gibi adreslere doğrudan girişte GitHub Pages `404.html` dosyasını sunar (derleme bunu `index.html` kopyası olarak üretir) ve sayfa normal açılır.
+Not: Site sayfaları `dist/paketler.html` gibi hazır HTML dosyaları olarak üretilir. `/panel` gibi diğer adreslerde GitHub Pages `404.html` kabuğunu sunar ve uygulama tarayıcıda açılır.
 
 ## Klasör yapısı
 
 ```
-public/img/        Sunumdan alınan görseller ve logo
-src/site/          Pazarlama sayfaları (Home = whitepaper)
-src/panel/         Panel: api.ts (istemci), mock.ts (demo verisi), ekranlar
-src/styles.css     Renkler ve tüm stiller
+public/img/             Görseller (480/720/960 px WebP + JPEG yedeği) ve logo
+src/site/data/config.ts Sitenin tek merkezi yapılandırması
+src/site/lib/           calc.ts (hesap motoru + testleri), analytics.ts, submit.ts
+src/site/components/    Layout, Calculator, AiDemo, RouteMap, PhoneDemo, Pricing, LeadForm, Sections
+src/site/pages/         Sayfalar
+src/site/site.css       Site stilleri (.site kökü altında)
+src/panel/              Panel: api.ts (istemci), mock.ts (demo verisi), ekranlar
+src/styles.css          Panel stilleri
+scripts/prerender.mjs   Derleme sonrası HTML üretimi, sitemap.xml, 404.html
 ```
 
 API sözleşmesi: `beebak-be/docs/API.md`.

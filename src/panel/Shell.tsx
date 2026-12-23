@@ -25,7 +25,7 @@ export function Login() {
       </div>
       <div className="login-form">
         <form className="form" onSubmit={submit}>
-          <Link to="/"><img src="/img/logo.png" alt="BeeBak" style={{ width: 220 }} /></Link>
+          <a href="/"><img src="/img/logo.png" alt="BeeBak" style={{ width: 220 }} /></a>
           <h1 style={{ fontSize: 26 }}>Panel girişi</h1>
           <label className="field"><span>E-posta</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="username" /></label>
           <label className="field"><span>Şifre</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></label>
@@ -78,7 +78,7 @@ export function PanelLayout() {
   return (
     <div className="panel">
       <aside className={'side' + (open ? ' open' : '')}>
-        <Link to="/" className="brand">Bee<span>Bak</span></Link>
+        <a href="/" className="brand">Bee<span>Bak</span></a>
         <nav>
           {NAV.map((g) => {
             const list = g.items.filter(visible)
