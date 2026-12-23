@@ -324,10 +324,11 @@ export function Messages() {
       {data && items(data).map((m) => (
         <div className="box" key={m.id}>
           <div className="actions" style={{ alignItems: 'center', marginBottom: 8 }}>
-            <Pill v={m.kind} /><Pill v={m.status} /><b>{m.name}</b><a href={`mailto:${m.email}`}>{m.email}</a>{m.phone && <span>{m.phone}</span>}
+            <Pill v={m.kind} /><Pill v={m.status} /><b>{m.name}</b>{m.email && <a href={`mailto:${m.email}`}>{m.email}</a>}{m.phone && <a href={`tel:${m.phone}`}>{m.phone}</a>}
             <span style={{ marginLeft: 'auto', color: 'var(--muted)', fontSize: 13 }}>{new Date(m.createdAt).toLocaleString('tr-TR')}</span>
           </div>
-          <p style={{ whiteSpace: 'pre-wrap', margin: '0 0 10px' }}>{m.message || '—'}</p>
+          {m.kind === 'DEMO_REQUEST' && <DemoRequestLine m={m} />}
+          <p style={{ whiteSpace: 'pre-wrap', margin: '0 0 10px' }}>{m.message || (m.kind === 'DEMO_REQUEST' ? '' : '—')}</p>
           <div className="actions">
             {m.status === 'NEW' && <button className="btn small" onClick={() => mark(m, 'READ')}>Okundu işaretle</button>}
             {m.status !== 'ARCHIVED' && <button className="btn small ghost" onClick={() => mark(m, 'ARCHIVED')}>Arşivle</button>}
@@ -353,5 +354,18 @@ export function AuditLog() {
         {data && !items(data).length && <div className="empty">Henüz kayıt yok. Panelde yapılan ekleme, güncelleme ve silme işlemleri burada listelenir.</div>}
       </div>
     </>
+  )
+}
+
+/** Site talep formunun alanları (API bunları mesajın üst düzeyinde döndürür). */
+function DemoRequestLine({ m }: { m: Message }) {
+  const d = m as unknown as Record<string, string | number | boolean | undefined>
+  const type = d.beekeepingType === 'MIGRATORY' ? 'Gezgin' : d.beekeepingType === 'STATIONARY' ? 'Sabit' : '—'
+  const pkg = d.packageId === 'UNSURE' || !d.packageId ? 'Emin değil' : String(d.packageId)
+  return (
+    <p style={{ margin: '0 0 8px' }}>
+      <b>{d.city ?? '—'} / {d.district ?? '—'}</b> · {d.hiveCount ?? '—'} kovan · {type} arıcılık · Paket: {pkg} · İletişim: {d.contactMethod === 'WHATSAPP' ? 'WhatsApp' : 'Telefon'}
+      {d.source === 'pilot' && ' · Pilot başvurusu'} · Tanıtım izni: {d.marketingConsent ? 'var' : 'yok'}
+    </p>
   )
 }

@@ -77,7 +77,7 @@ export interface Device {
 }
 
 export interface Message {
-  id: string; kind: 'CONTACT' | 'DEALER_APPLICATION' | 'PREORDER'; name: string; email: string; phone?: string
+  id: string; kind: 'CONTACT' | 'DEALER_APPLICATION' | 'PREORDER' | 'DEMO_REQUEST'; name: string; email?: string | null; phone?: string
   topic?: string; message?: string; payload?: Record<string, unknown>; status: 'NEW' | 'READ' | 'ARCHIVED'; createdAt: string
 }
 
@@ -103,7 +103,7 @@ export const STATUS_TR: Record<string, string> = {
   ADMIN: 'Sistem yöneticisi', DEALER: 'Bayi / satış temsilcisi', CUSTOMER: 'Arıcı (mobil)',
   CREDIT_CARD: 'Kredi kartı', BANK_TRANSFER: 'Havale / EFT', CASH: 'Nakit', DIRECT_DEBIT: 'Otomatik ödeme',
   MONTHLY: 'Aylık', YEARLY: 'Yıllık', INDIVIDUAL: 'Bireysel', COMPANY: 'Kurumsal',
-  CONTACT: 'İletişim', DEALER_APPLICATION: 'Bayilik başvurusu', PREORDER: 'Ön sipariş',
+  CONTACT: 'İletişim', DEALER_APPLICATION: 'Bayilik başvurusu', PREORDER: 'Ön sipariş', DEMO_REQUEST: 'Görüşme talebi',
 }
 export const STATUS_TONE: Record<string, string> = {
   ACTIVE: 'ok', PAID: 'ok', TRIAL: 'info', LEAD: 'info', NEW: 'info', PENDING: 'warn', PAST_DUE: 'bad', OVERDUE: 'bad',
