@@ -13,7 +13,7 @@ const Loading = () => <div className="empty">Yükleniyor…</div>
 export function Payments() {
   const { isAdmin, can } = useAuth()
   const [status, setStatus] = useState('OVERDUE')
-  const { data, error, reload } = useData<Page<Payment>>(`/payments?pageSize=500${status ? `&status=${status}` : ''}`)
+  const { data, error, reload } = useData<Page<Payment>>(`/payments?pageSize=200${status ? `&status=${status}` : ''}`)
   const [err, setErr] = useState('')
   const list = data ? items(data) : null
   const total = list?.reduce((s, p) => s + p.amount, 0) ?? 0
@@ -171,8 +171,8 @@ export function Devices() {
   const { isAdmin, can } = useAuth()
   const [type, setType] = useState('')
   const [status, setStatus] = useState('')
-  const { data, error, reload } = useData<Device[] | Page<Device>>('/devices?pageSize=1000')
-  const { data: custs } = useData<Page<Customer>>('/customers?pageSize=500')
+  const { data, error, reload } = useData<Device[] | Page<Device>>('/devices?pageSize=200')
+  const { data: custs } = useData<Page<Customer>>('/customers?pageSize=200')
   const [edit, setEdit] = useState<Device | null>(null)
   const write = isAdmin && can('devices.write')
   const cname = (id: string | null) => (custs ? items(custs).find((c) => c.id === id)?.fullName : undefined)
@@ -227,7 +227,7 @@ const blankUser = (): UserForm => ({ id: '', email: '', fullName: '', phone: '',
 export function Users() {
   const { user: me } = useAuth()
   const [role, setRole] = useState('')
-  const { data, error, reload } = useData<User[] | Page<User>>('/users?pageSize=500')
+  const { data, error, reload } = useData<User[] | Page<User>>('/users?pageSize=200')
   const { data: dealers } = useData<Dealer[] | Page<Dealer>>('/dealers')
   const [edit, setEdit] = useState<UserForm | null>(null)
   const [note, setNote] = useState('')
@@ -348,7 +348,7 @@ export function AuditLog() {
       <div className="tbl">
         <table className="data">
           <thead><tr><th>Zaman</th><th>Kullanıcı</th><th>İşlem</th><th>Kayıt</th></tr></thead>
-          <tbody>{data && items(data).map((a) => <tr key={a.id}><td>{new Date(a.at).toLocaleString('tr-TR')}</td><td>{a.userName}</td><td>{a.action}</td><td className="mono">{a.entity} · {a.entityId.slice(0, 8)}</td></tr>)}</tbody>
+          <tbody>{data && items(data).map((a) => <tr key={a.id}><td>{new Date(a.at).toLocaleString('tr-TR')}</td><td>{a.userName}</td><td>{a.action}</td><td className="mono">{a.entity}{a.entityId ? ` · ${a.entityId.slice(0, 8)}` : ''}</td></tr>)}</tbody>
         </table>
         {data && !items(data).length && <div className="empty">Henüz kayıt yok. Panelde yapılan ekleme, güncelleme ve silme işlemleri burada listelenir.</div>}
       </div>

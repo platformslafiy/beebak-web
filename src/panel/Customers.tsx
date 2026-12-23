@@ -13,7 +13,7 @@ export function Customers() {
   const status = params.get('durum') ?? ''
   const [plan, setPlan] = useState('')
   const [dealerId, setDealerId] = useState('')
-  const query = new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(plan && { plan }), ...(dealerId && { dealerId }), pageSize: '500' })
+  const query = new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(plan && { plan }), ...(dealerId && { dealerId }), pageSize: '200' })
   const { data, error } = useData<Page<Customer>>(`/customers?${query}`)
   const { data: dealers } = useData<Dealer[] | Page<Dealer>>(isAdmin ? '/dealers' : null)
   const list = data ? items(data) : null
@@ -42,7 +42,7 @@ export function Customers() {
               <tr key={c.id}>
                 <td><Link to={`/panel/musteriler/${c.id}`}>{c.fullName}</Link><div style={{ fontSize: 13, color: 'var(--muted)' }}>{c.phone}</div></td>
                 <td className="mono">{c.barcode}</td>
-                <td>{c.address.city}</td>
+                <td>{c.address?.city ?? '—'}</td>
                 <td>{c.plan === 'PRO' ? 'Pro' : 'Mini'}</td>
                 <td className="r">{c.sensorHiveCount} / {c.hiveCount}</td>
                 <td className="r">{money(c.subscriptionFee, c.currency)}<div style={{ fontSize: 12, color: 'var(--muted)' }}>{tr(c.billingCycle)}</div></td>
@@ -77,6 +77,32 @@ const blank = (): Customer => ({
   kvkkConsent: false, marketingConsent: false, dataSharingConsent: false, notes: '', createdAt: '', updatedAt: '',
 })
 
+/** Sunucudan gelen kaydı form için güvenli hâle getirir (null alanlar). */
+function normalize(c: Customer): Customer {
+  const b = blank()
+  const out = { ...b, ...c } as Customer
+  out.address = { ...b.address, ...Object.fromEntries(Object.entries(c.address ?? {}).map(([k, val]) => [k, val ?? ''])) } as Customer['address']
+  out.location = { lat: c.location?.lat ?? null, lng: c.location?.lng ?? null }
+  for (const k of ['fullName', 'nationalId', 'beekeeperRegNo', 'associationName', 'phone', 'email', 'notes', 'contractStart', 'contractEnd'] as const) out[k] = (c[k] ?? '') as never
+  return out
+}
+const loadCustomer = (id: string) => api.get<Customer>(`/customers/${id}`).then(normalize)
+
+/** Form değerlerini API'nin beklediği gövdeye çevirir: salt okunur alanları atar, boş metinleri null yapar. */
+function toPayload(v: Customer) {
+  const { id: _i, barcode: _b, createdAt: _c, updatedAt: _u, balance: _bal, lastPaymentAt: _l, dealerName: _d, userId: _uid, ...rest } = v
+  const p: Record<string, unknown> = { ...rest }
+  for (const [k, val] of Object.entries(p)) if (typeof val === 'string' && val.trim() === '') p[k] = null
+  p.fullName = v.fullName.trim()
+  p.notes = v.notes ?? ''
+  p.nationalId = v.nationalId ? v.nationalId.replace(/\D/g, '') || null : null
+  p.iban = v.iban ? v.iban.replace(/\s/g, '').toUpperCase() : null
+  p.campaignCode = v.campaignCode ? v.campaignCode.trim().toUpperCase() : null
+  p.location = v.location.lat != null && v.location.lng != null ? v.location : null
+  p.address = Object.fromEntries(Object.entries(v.address).map(([k, val]) => [k, val === '' ? null : val]))
+  return p
+}
+
 type Tab = 'bilgi' | 'adres' | 'abonelik' | 'odeme' | 'cihaz' | 'mobil'
 
 export function CustomerDetail() {
@@ -96,7 +122,7 @@ export function CustomerDetail() {
 
   useEffect(() => {
     if (isNew) { setV(blank()); setTab('bilgi'); return }
-    api.get<Customer>(`/customers/${id}`).then(setV).catch((e: Error) => setError(e.message))
+    loadCustomer(id!).then(setV).catch((e: Error) => setError(e.message))
   }, [id, isNew, setV])
 
   const setAddr = (k: keyof Customer['address'], val: string) => set('address', { ...v.address, [k]: val })
@@ -106,7 +132,10 @@ export function CustomerDetail() {
   async function checkCampaign() {
     if (!v.campaignCode) return setCampaignInfo('')
     try {
-      const c = await api.get<Campaign>(`/campaigns/validate/${encodeURIComponent(v.campaignCode.toUpperCase())}`)
+      // Backend { valid, reason, campaign } döner; demo modu doğrudan kampanyayı döner.
+      const r = await api.get<Campaign | { valid: boolean; reason?: string; campaign?: Campaign }>(`/campaigns/validate/${encodeURIComponent(v.campaignCode.trim().toUpperCase())}`)
+      const c = 'valid' in r ? r.campaign : r
+      if (!c || ('valid' in r && !r.valid)) return setCampaignInfo('✗ Kampanya kodu geçersiz veya süresi dolmuş')
       setCampaignInfo(`✓ ${c.name}: ${c.discountType === 'PERCENT' ? `%${c.discountValue} indirim` : c.discountType === 'AMOUNT' ? `${c.discountValue} indirim` : `${c.discountValue} ay ücretsiz`}`)
     } catch (e) { setCampaignInfo('✗ ' + (e as Error).message) }
   }
@@ -115,10 +144,10 @@ export function CustomerDetail() {
     e.preventDefault()
     if (!v.kvkkConsent) { setTab('bilgi'); return setError('KVKK aydınlatma onayı alınmadan müşteri kaydedilemez.') }
     setBusy(true); setSaved('')
-    const payload = { ...v, campaignCode: v.campaignCode ? v.campaignCode.toUpperCase() : null }
+    const payload = toPayload(v)
     const ok = await run(async () => {
       if (isNew) { const c = await api.post<Customer>('/customers', payload); nav(`/panel/musteriler/${c.id}`, { replace: true }) }
-      else setV(await api.patch<Customer>(`/customers/${id}`, payload))
+      else setV(normalize(await api.patch<Customer>(`/customers/${id}`, payload)))
     }, setError)
     setBusy(false)
     if (ok) setSaved('Kaydedildi')
@@ -268,7 +297,7 @@ export function CustomerDetail() {
         </form>
       )}
 
-      {tab === 'odeme' && !isNew && <PaymentHistory customer={v} onChange={() => api.get<Customer>(`/customers/${id}`).then(setV)} />}
+      {tab === 'odeme' && !isNew && <PaymentHistory customer={v} onChange={() => loadCustomer(id!).then(setV)} />}
       {tab === 'cihaz' && !isNew && <CustomerDevices customerId={v.id} />}
       {tab === 'mobil' && !isNew && <MobileAccount customer={v} onChange={setV} />}
     </>
@@ -374,7 +403,7 @@ function MobileAccount({ customer, onChange }: { customer: Customer; onChange: (
       {customer.userId && !result && <p>Bu müşterinin mobil giriş hesabı açılmış: <b>{customer.email}</b></p>}
       {!customer.userId && !result && <>
         <p>Müşterinin kovanlarını telefondan görebilmesi için <b>{customer.email || '(e-posta girilmemiş)'}</b> adresiyle bir mobil giriş hesabı açın. Geçici şifre bir kez gösterilir.</p>
-        <button className="btn" disabled={!customer.email} onClick={() => run(async () => { const r = await api.post<{ email: string; temporaryPassword: string }>(`/customers/${customer.id}/mobile-account`); setResult(r); onChange(await api.get<Customer>(`/customers/${customer.id}`)) }, setErr)}>Mobil hesap aç</button>
+        <button className="btn" disabled={!customer.email} onClick={() => run(async () => { const r = await api.post<{ email: string; temporaryPassword: string }>(`/customers/${customer.id}/mobile-account`); setResult(r); onChange(await loadCustomer(customer.id)) }, setErr)}>Mobil hesap aç</button>
       </>}
       {result && <div className="alert">Hesap açıldı. E-posta: <b>{result.email}</b> · Geçici şifre: <b className="mono">{result.temporaryPassword}</b><br />Bu şifreyi müşteriye iletin; ilk girişte değiştirmesi istenir.</div>}
     </div>
