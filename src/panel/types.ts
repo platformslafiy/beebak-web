@@ -1,3 +1,4 @@
+import { PACKAGES, pkgForHives } from '../site/data/config'
 // docs/API.md sözleşmesindeki tipler (beebak-be ile aynı)
 
 export type Role = 'ADMIN' | 'DEALER' | 'CUSTOMER'
@@ -41,7 +42,16 @@ export interface DealerPerformance {
 }
 
 export type AccountStatus = 'LEAD' | 'TRIAL' | 'ACTIVE' | 'PAST_DUE' | 'SUSPENDED' | 'CANCELLED'
-export type Plan = 'MINI' | 'PRO'
+export type Plan = 'START' | 'PRO' | 'ELITE'
+export const PLANS: Plan[] = ['START', 'PRO', 'ELITE']
+/** Paket adı ve yıllık liste fiyatı sitenin merkezi yapılandırmasından gelir (tek kaynak). */
+export const planName = (p: Plan | string) => PACKAGES.find((x) => x.id === p)?.name.replace('BeeBak ', '') ?? String(p)
+export const planListPrice = (p: Plan, cycle: 'MONTHLY' | 'YEARLY' = 'YEARLY') => {
+  const yearly = PACKAGES.find((x) => x.id === p)?.priceYear ?? 0
+  return cycle === 'YEARLY' ? yearly : Math.round((yearly / 12) * 100) / 100
+}
+export const planOption = (p: Plan) => { const k = PACKAGES.find((x) => x.id === p)!; return `${k.name.replace('BeeBak ', '')} · ${k.audience} · ${k.sensors} sensör, ${k.scales} tartı` }
+export { pkgForHives as planForHives }
 
 export interface Customer {
   id: string; barcode: string; type: 'INDIVIDUAL' | 'COMPANY'; fullName: string; companyName: string | null

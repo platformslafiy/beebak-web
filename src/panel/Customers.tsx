@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, items } from './api'
-import { Campaign, Customer, Dealer, Device, Page, Payment, STATUS_TR } from './types'
+import { Campaign, Customer, Dealer, Device, PLANS, Page, Payment, STATUS_TR, planListPrice, planName, planOption } from './types'
 import { Barcode, date, ErrorBox, Field, Modal, money, Pill, run, tr, useAuth, useData, useForm } from './ui'
 
 const STATUSES = ['LEAD', 'TRIAL', 'ACTIVE', 'PAST_DUE', 'SUSPENDED', 'CANCELLED'] as const
@@ -28,7 +28,7 @@ export function Customers() {
         <select value={status} onChange={(e) => setParams(e.target.value ? { durum: e.target.value } : {})} aria-label="Hesap statüsü">
           <option value="">Tüm statüler</option>{STATUSES.map((s) => <option key={s} value={s}>{STATUS_TR[s]}</option>)}
         </select>
-        <select value={plan} onChange={(e) => setPlan(e.target.value)} aria-label="Plan"><option value="">Tüm planlar</option><option value="MINI">Mini</option><option value="PRO">Pro</option></select>
+        <select value={plan} onChange={(e) => setPlan(e.target.value)} aria-label="Plan"><option value="">Tüm paketler</option>{PLANS.map((p) => <option key={p} value={p}>{planName(p)}</option>)}</select>
         {isAdmin && dealers && (
           <select value={dealerId} onChange={(e) => setDealerId(e.target.value)} aria-label="Bayi"><option value="">Tüm bayiler</option>{items(dealers).map((d) => <option key={d.id} value={d.id}>{d.companyName}</option>)}</select>
         )}
@@ -36,14 +36,14 @@ export function Customers() {
       <ErrorBox error={error} />
       <div className="tbl">
         <table className="data">
-          <thead><tr><th>Müşteri</th><th>Barkod</th><th>İl</th><th>Plan</th><th className="r">Kovan</th><th className="r">Abonelik</th><th>Statü</th><th>Sözleşme bitişi</th><th className="r">Borç</th>{isAdmin && <th>Bayi</th>}</tr></thead>
+          <thead><tr><th>Müşteri</th><th>Barkod</th><th>İl</th><th>Paket</th><th className="r">Kovan</th><th className="r">Abonelik</th><th>Statü</th><th>Sözleşme bitişi</th><th className="r">Borç</th>{isAdmin && <th>Bayi</th>}</tr></thead>
           <tbody>
             {list?.map((c) => (
               <tr key={c.id}>
                 <td><Link to={`/panel/musteriler/${c.id}`}>{c.fullName}</Link><div style={{ fontSize: 13, color: 'var(--muted)' }}>{c.phone}</div></td>
                 <td className="mono">{c.barcode}</td>
                 <td>{c.address?.city ?? '—'}</td>
-                <td>{c.plan === 'PRO' ? 'Pro' : 'Mini'}</td>
+                <td>{planName(c.plan)}</td>
                 <td className="r">{c.sensorHiveCount} / {c.hiveCount}</td>
                 <td className="r">{money(c.subscriptionFee, c.currency)}<div style={{ fontSize: 12, color: 'var(--muted)' }}>{tr(c.billingCycle)}</div></td>
                 <td><Pill v={c.accountStatus} /></td>
@@ -71,7 +71,7 @@ function endDate(start: string, years: number) {
 const blank = (): Customer => ({
   id: '', barcode: '', type: 'INDIVIDUAL', fullName: '', companyName: null, nationalId: '', taxOffice: null, beekeeperRegNo: '', associationName: '',
   phone: '', email: '', address: { line: '', district: '', city: '', postalCode: '', country: 'TR' }, location: { lat: null, lng: null },
-  isMigratory: false, hiveCount: 0, sensorHiveCount: 0, plan: 'MINI', subscriptionFee: 0, currency: 'USD', billingCycle: 'YEARLY',
+  isMigratory: false, hiveCount: 0, sensorHiveCount: 0, plan: 'START', subscriptionFee: planListPrice('START'), currency: 'USD', billingCycle: 'YEARLY',
   paymentMethod: 'BANK_TRANSFER', paymentDay: 15, iban: null, invoiceTitle: null, accountStatus: 'LEAD', contractStart: isoToday(),
   contractEnd: endDate(isoToday(), 3), contractYears: 3, autoRenew: true, campaignCode: null, dealerId: null,
   kvkkConsent: false, marketingConsent: false, dataSharingConsent: false, notes: '', createdAt: '', updatedAt: '',
@@ -127,7 +127,7 @@ export function CustomerDetail() {
 
   const setAddr = (k: keyof Customer['address'], val: string) => set('address', { ...v.address, [k]: val })
   const setLoc = (k: 'lat' | 'lng', val: string) => set('location', { ...v.location, [k]: val === '' ? null : Number(val) })
-  const suggestFee = () => set('subscriptionFee', v.plan === 'PRO' ? 1199 : v.sensorHiveCount * 3 * (v.billingCycle === 'YEARLY' ? 12 : 1))
+  const suggestFee = () => set('subscriptionFee', planListPrice(v.plan, v.billingCycle))
 
   async function checkCampaign() {
     if (!v.campaignCode) return setCampaignInfo('')
@@ -201,7 +201,7 @@ export function CustomerDetail() {
                   </div>
                   <div className="row">
                     <Field label="Toplam kovan sayısı"><input {...bind('hiveCount')} type="number" min={0} /></Field>
-                    <Field label="Sensör takılacak kovan" hint="Öneri: her 20 kovanda 1 sensör"><input {...bind('sensorHiveCount')} type="number" min={0} /></Field>
+                    <Field label="Sensör takılacak kovan" hint="Pakete göre: Start 3, Pro 10, Elite 20 sensör"><input {...bind('sensorHiveCount')} type="number" min={0} /></Field>
                   </div>
                   <label className="check"><input type="checkbox" {...check('isMigratory')} /> Gezgin arıcı (kovanlarını sezon içinde taşıyor)</label>
                 </div>
@@ -256,7 +256,7 @@ export function CustomerDetail() {
                     <Field label="Hesap statüsü" hint={locked ? 'Bayi yalnızca Aday → Deneme geçişi yapabilir' : undefined}>
                       <select {...bind('accountStatus')}>{STATUSES.map((s) => <option key={s} value={s} disabled={locked && !(s === v.accountStatus || (s === 'TRIAL' || s === 'LEAD'))}>{STATUS_TR[s]}</option>)}</select>
                     </Field>
-                    <Field label="Plan"><select {...bind('plan')}><option value="MINI">Mini (sıcaklık, nem, ses, hareket)</option><option value="PRO">Pro (Mini + tartı)</option></select></Field>
+                    <Field label="Paket"><select {...bind('plan')}>{PLANS.map((p) => <option key={p} value={p}>{planOption(p)}</option>)}</select></Field>
                   </div>
                   <div className="row3">
                     <Field label="Hesap başlangıç tarihi"><input type="date" value={v.contractStart} onChange={(e) => setV((p) => ({ ...p, contractStart: e.target.value, contractEnd: endDate(e.target.value, p.contractYears) }))} required /></Field>
@@ -277,7 +277,7 @@ export function CustomerDetail() {
                     <Field label="Para birimi"><select {...bind('currency')} disabled={locked}><option>USD</option><option>TRY</option></select></Field>
                     <Field label="Fatura dönemi"><select {...bind('billingCycle')}><option value="YEARLY">Yıllık</option><option value="MONTHLY">Aylık</option></select></Field>
                   </div>
-                  {isAdmin && <div><button type="button" className="btn small ghost" onClick={suggestFee}>Liste fiyatını uygula</button> <small style={{ color: 'var(--muted)' }}>Mini: kovan başına aylık 3 USD · Pro: yıllık 1.199 USD</small></div>}
+                  {isAdmin && <div><button type="button" className="btn small ghost" onClick={suggestFee}>Liste fiyatını uygula</button> <small style={{ color: 'var(--muted)' }}>{PLANS.map((p) => `${planName(p)}: yıllık ${planListPrice(p)} USD`).join(' · ')}</small></div>}
                   {locked && <p className="note" style={{ margin: 0 }}>Abonelik ücretini yalnızca sistem yöneticisi belirler.</p>}
                   <div className="row">
                     <Field label="Ödeme yöntemi"><select {...bind('paymentMethod')}>{['BANK_TRANSFER', 'CREDIT_CARD', 'DIRECT_DEBIT', 'CASH'].map((m) => <option key={m} value={m}>{STATUS_TR[m]}</option>)}</select></Field>

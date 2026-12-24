@@ -51,7 +51,8 @@ body { margin: 0; }
 
 /* Üst menü */
 .hdr { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); }
-.hdr .wrap { display: flex; align-items: center; gap: 20px; height: 72px; }
+.hdr .wrap { display: flex; align-items: center; gap: 12px; height: 72px; max-width: 1360px; }
+.hdr .logo { flex-shrink: 0; }
 .hdr .logo img { height: 40px; width: auto; }
 .hdr nav.main { display: flex; align-items: center; gap: 2px; margin-left: auto; }
 .hdr nav.main > a:not(.sbtn), .hdr .dd > button { font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none; padding: 12px 9px; border-radius: 8px; background: none; border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 48px; white-space: nowrap; }
@@ -381,6 +382,8 @@ body { margin: 0; }
 .consent-bar .sbtn { min-height: 48px; padding: 8px 16px; font-size: 15.5px; }
 
 /* Ekler */
+.hdr .panel-btn { margin-left: 6px; padding: 8px 12px; }
+.mnav .sbtn.line { margin-top: 10px; }
 /* Ekran dışındaki bölümlerin yerleşimi kaydırılınca hesaplanır; yavaş telefonlarda ilk açılışı hızlandırır. */
 .sec, .final, .ftr { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .sec.forest .phone h3 { color: var(--forest); }
