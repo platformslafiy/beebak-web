@@ -71,7 +71,7 @@ export function SiteLayout() {
                 </div>
               </div>
             ) : n.to === '/' ? null : <NavLink key={n.to} to={n.to}>{n.label === 'Sıkça Sorulan Sorular' ? 'SSS' : n.label}</NavLink>)}
-            <Link to="/iletisim" className="sbtn primary cta">Ücretsiz Demo Talep Et</Link>
+            <Link to="/iletisim" className="sbtn primary cta">Erken Erişime Katıl</Link>
             <a href="/panel" className="sbtn line cta panel-btn" title="Bayi ve yönetici paneli girişi" aria-label="Panel girişi (bayi ve yönetici)"><LogIn size={18} aria-hidden /> Panel</a>
           </nav>
           <button className="burger" aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'} aria-expanded={open} aria-controls="mobil-menu" onClick={() => setOpen(!open)}>
@@ -85,7 +85,7 @@ export function SiteLayout() {
               {n.children.map((c) => <Link key={c.to} to={c.to} className="sub">{c.label}</Link>)}
             </div>
           ) : <Link key={n.to} to={n.to}>{n.label}</Link>)}
-          <Link to="/iletisim" className="sbtn primary block">Ücretsiz Demo Talep Et</Link>
+          <Link to="/iletisim" className="sbtn primary block">Erken Erişim Programına Katıl</Link>
           <a href="/panel" className="sbtn line block"><LogIn size={20} aria-hidden /> Bayi ve Yönetici Paneli Girişi</a>
         </nav>
       </header>
@@ -115,7 +115,7 @@ export function SiteLayout() {
             <div>
               <h2>İletişim</h2>
               <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-              <Link to="/iletisim">Ücretsiz demo talep et</Link>
+              <Link to="/iletisim">Erken erişim programına katıl</Link>
               <Link to="/bayilik">Bayilik başvurusu</Link>
               <Link to="/kvkk">KVKK ve gizlilik</Link>
               <a href="/panel">Bayi ve yönetici girişi</a>
@@ -131,7 +131,7 @@ export function SiteLayout() {
       {pathname !== '/iletisim' && pathname !== '/kazanc-hesapla' && (
         <div className="bottom-cta">
           <Link to="/kazanc-hesapla" className="sbtn primary" onClick={() => track('hero_calculator_click', { place: 'bottom_bar' })}>Kazancımı Hesapla</Link>
-          <Link to="/iletisim" className="sbtn dark">Demo Talep Et</Link>
+          <Link to="/iletisim" className="sbtn dark">Erken Erişime Katıl</Link>
         </div>
       )}
       <ConsentBar />

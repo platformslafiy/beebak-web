@@ -90,6 +90,7 @@ export const PRODUCTS: Product[] = [
     features: [
       { text: 'Kovan içi sıcaklık takibi' }, { text: 'Nem takibi' }, { text: 'Kovan ağırlığı ölçümü' }, { text: 'Arı sesi analizi' },
       { text: 'Anormal aktivite tespiti' }, { text: 'Pil ve bağlantı durumu' }, { text: 'Kritik durum bildirimleri' }, { text: 'Uzaktan arılık takibi' },
+      { text: 'Hırsızlık ve izinsiz taşıma uyarısı', status: 'SOON' }, { text: 'Devrilme ve darbe uyarısı', status: 'SOON' },
     ],
   },
   {
@@ -155,7 +156,7 @@ export const SCENARIOS: Record<ScenarioId, { label: string; hint: string; a: Ass
   },
 }
 /** Hesaplayıcının açılış değerleri: 200 kovanlı örnek işletme */
-export const CALC_DEFAULTS = { hives: 200, yieldPerHive: 15, pricePerKg: 4, lossPct: 10, packageId: 'PRO' as PackageId, includeMarket: true }
+export const CALC_DEFAULTS = { hives: 200, yieldPerHive: 15, pricePerKg: 4, lossPct: 10, packageId: 'PRO' as PackageId, includeMarket: false }
 
 /** Ana sayfadaki sabit örnek tablo (200 kovan, 1 yıl, BeeBak Pro). calc.test.ts bu değerleri hesap motoruyla doğrular. */
 export const EXAMPLE = {
@@ -192,6 +193,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'Elektrik olmayan bölgelerde kullanabilir miyim?', a: 'Evet. Sensörler pille, merkezi bağlantı cihazı güneş paneli ve bataryayla çalışacak şekilde tasarlanıyor.' },
   { q: 'Gezgin arıcılık yapıyorum, kullanabilir miyim?', a: 'Evet. Sensörler kovanla birlikte taşınır. Merkezi bağlantı cihazını yeni arılığa kurman yeterlidir. Gittiğin bölgede mobil şebeke kapsaması olmalıdır.' },
   { q: 'Sensörler arıları rahatsız eder mi?', a: 'Sensör küçüktür ve kapağın altında, arıların çalışma alanının dışında durur. Arılar üzerindeki etkisini pilot çalışmalarda gözlemliyoruz.' },
+  { q: 'Hırsızlığa ve ayı saldırısına karşı uyarı verir mi?', a: 'BeeBak Güvenlik hazırlık aşamasındadır. Hedefimiz; kovan yerinden oynatıldığında, devrildiğinde veya sert bir darbe aldığında telefonuna hemen uyarı göndermektir. Uyarı bir önlem değildir; hırsızlığı veya saldırıyı engellemez, erken haber vermeyi amaçlar.' },
   { q: 'Telefonumdan takip edebilir miyim?', a: 'Evet. BeeBak mobil uygulaması Türkçedir; uyarıları, günlük özeti ve önerileri telefonundan görürsün.' },
   { q: 'Yapay zekâ bana nasıl yardımcı olur?', a: 'Her sensörlü kovanı kendi geçmişiyle karşılaştırır. Olağan dışı bir değişim gördüğünde hangi kovana önce bakman gerektiğini söyler; besleme ve hasat zamanı için öneride bulunur.' },
   { q: 'Kovanımın hastalığını kesin olarak tespit eder mi?', a: 'Hayır. BeeBak kesin teşhis koymaz. Riskli görünen değişimleri haber verir ve kontrol etmeni önerir. Hastalık şüphesinde veteriner hekime ve laboratuvara başvurmalısın.' },
@@ -202,6 +204,7 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'Verilerimi başka kişiler görebilir mi?', a: 'Hayır. Arılığının verileri sana aittir ve konumun paylaşılmaz. Bölgesel özetlerde yalnızca izin veren arıcıların verileri, kimliği belli olmayacak şekilde toplu olarak kullanılır.' },
   { q: 'Sözleşme süresi nedir?', a: 'En az 3 yıldır ve ödeme yıllık yapılır. Sayfadaki aylık tutarlar yalnızca karşılaştırma içindir; aylık iptal edilebilir bir abonelik değildir.' },
   { q: 'Paketimi değiştirebilir miyim?', a: 'Kovan sayın arttığında daha büyük bir pakete geçişi birlikte değerlendiririz. Koşullar sözleşmede belirlenir.' },
+  { q: 'Erken erişim programı nedir?', a: 'BeeBak’ı ilk kullanmak isteyen arıcıların sıraya girdiği ücretsiz başvuru listesidir. Başvuru satın alma taahhüdü değildir ve bir teslim tarihi sözü içermez. Cihazlar hazır oldukça listedeki arıcılarla sırayla iletişime geçeriz.' },
   { q: 'Nasıl pilot kullanıcı olabilirim?', a: 'İletişim formunu doldurman yeterli. Kovan sayını ve üretim şeklini öğrendikten sonra pilot programa uygunluğunu birlikte değerlendiririz.' },
 ]
 
@@ -234,7 +237,7 @@ export const SEO: Record<string, Seo> = {
   '/paketler': { title: 'Paketler ve Fiyatlar | BeeBak', description: 'BeeBak Start, Pro ve Elite paketleri. Donanımı satın almadan, yıllık kiralama modeliyle akıllı arıcılık teknolojilerini kullan.' },
   '/sss': { title: 'Sıkça Sorulan Sorular | BeeBak', description: 'BeeBak kurulumu, gezgin arıcılık, internet ve elektrik ihtiyacı, sözleşme süresi ve veri gizliliği hakkında merak edilenler.' },
   '/hakkimizda': { title: 'Hakkımızda | BeeBak', description: 'BeeBak, üreticiyi anlayan bir ekip tarafından Türkiye’de geliştirilen yapay zekâ destekli arıcılık platformudur.' },
-  '/iletisim': { title: 'İletişim ve Ücretsiz Demo | BeeBak', description: 'Arılığın için BeeBak’ı birlikte değerlendirelim. Kovan sayını paylaş, sana uygun paketi ve kazanç potansiyelini konuşalım.' },
+  '/iletisim': { title: 'Erken Erişim Programı ve İletişim | BeeBak', description: 'BeeBak erken erişim programına katıl. Kovan sayını paylaş, sana uygun paketi ve kazanç potansiyelini konuşalım.' },
   '/bayilik': { title: 'Bayilik Başvurusu | BeeBak', description: 'Bölgendeki arıcılara BeeBak’ı tanıt. BeeBak satış ortağı olmak için başvur.' },
   '/kvkk': { title: 'KVKK ve Gizlilik | BeeBak', description: 'BeeBak kişisel verilerin korunması ve gizlilik bilgilendirmesi.' },
 }

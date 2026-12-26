@@ -9,7 +9,7 @@ import RouteMap from '../components/RouteMap'
 import { AlertCard, FaqList, FeatureList, FinalCta, HowSection, MarketVisual, StageNote, TrustSection } from '../components/Sections'
 import { AVAILABILITY_LABEL, PRODUCT_STAGE, SITE, productById } from '../data/config'
 import { track } from '../lib/analytics'
-import { HAS_API, mailtoHref, postPublic } from '../lib/submit'
+import { CAN_SEND, Field, fieldLines, mailtoHref, sendForm } from '../lib/submit'
 import { LeadSection } from './Home'
 
 function NextSteps() {
@@ -17,10 +17,10 @@ function NextSteps() {
     <section className="sec sage">
       <div className="wrap" style={{ textAlign: 'center' }}>
         <h2>Kendi arılığın için hesaplayalım.</h2>
-        <p className="lead" style={{ margin: '16px auto 24px' }}>Kovan sayını gir, tahmini kazancını gör. İstersen ücretsiz görüşme talep et.</p>
+        <p className="lead" style={{ margin: '16px auto 24px' }}>Kovan sayını gir, tahmini kazancını gör. İstersen erken erişim programına katıl.</p>
         <div className="hero-cta" style={{ justifyContent: 'center', marginBottom: 0 }}>
           <Link to="/kazanc-hesapla" className="sbtn primary" onClick={() => track('hero_calculator_click', { place: 'page_end' })}>Kazancımı Hesapla</Link>
-          <Link to="/iletisim" className="sbtn line">Ücretsiz Demo Talep Et</Link>
+          <Link to="/iletisim" className="sbtn line">Erken Erişim Programına Katıl</Link>
         </div>
       </div>
     </section>
@@ -75,6 +75,21 @@ export function SolutionIot() {
             <div className="plain-card"><h3>Diğer kovanların</h3><p>Sensörsüz kovanlar ayrı ayrı ölçülmez. Örnek kovanlardan elde edilen bilgi, arılığın geneli için sana fikir verir.</p></div>
           </div>
           <p className="fine" style={{ marginTop: 20 }}>Örnek: BeeBak Pro paketinde 200 kovana kadar bir arılık için 10 sensör ve 3 tartı bulunur.</p>
+        </div>
+      </section>
+      <section className="sec" aria-labelledby="guv-h">
+        <div className="wrap">
+          <div className="sec-head">
+            <span className="tag">BeeBak Güvenlik · {AVAILABILITY_LABEL.SOON}</span>
+            <h2 id="guv-h" style={{ marginTop: 14 }}>Kovanın yerinden oynarsa haberin olsun.</h2>
+            <p>Hırsızlık, ayı saldırısı ve fırtına arıcının en büyük korkularından. BeeBak Güvenlik ile kovandaki hareketi algılayıp telefonuna hemen uyarı göndermeyi hedefliyoruz.</p>
+          </div>
+          <div className="cols3">
+            <div className="plain-card"><h3>Hırsızlık ve izinsiz taşıma</h3><p>Kovan senin bilgin dışında kaldırılır veya taşınırsa uyarı alırsın.</p></div>
+            <div className="plain-card"><h3>Devrilme ve darbe</h3><p>Ayı saldırısı, fırtına veya hayvan çarpması gibi durumlarda kovan devrilir ya da sert darbe alırsa haber verilir.</p></div>
+            <div className="plain-card"><h3>Konum değişikliği</h3><p>Arılığın bulunduğu yer beklenmedik biçimde değişirse bildirim gelir.</p></div>
+          </div>
+          <p className="fine" style={{ marginTop: 20 }}>BeeBak Güvenlik hazırlık aşamasındadır ve henüz paketlere dahil değildir. Uyarılar hırsızlığı veya saldırıyı engellemez; erken haber vermeyi amaçlar.</p>
         </div>
       </section>
       <NextSteps />
@@ -220,8 +235,8 @@ export function Contact() {
   useEffect(() => { setPilot(params.get('program') === 'pilot') }, [params])
   return (
     <>
-      <PageHead eyebrow={pilot ? 'Pilot program' : 'İletişim'} title={pilot ? 'Pilot programa katıl.' : 'Ücretsiz demo talep et.'}>
-        {pilot ? 'BeeBak pilot aşamasında. Arılığını tanıyalım, pilot programa uygunluğunu birlikte değerlendirelim.' : 'Formu doldur, seni arayalım. İstersen doğrudan e-posta da gönderebilirsin.'}
+      <PageHead eyebrow={pilot ? 'Pilot program' : 'İletişim'} title={pilot ? 'Pilot programa katıl.' : 'Erken erişim programına katıl.'}>
+        {pilot ? 'BeeBak pilot aşamasında. Arılığını tanıyalım, pilot programa uygunluğunu birlikte değerlendirelim.' : 'Formu doldur, erken erişim listesine gir. Sıra sana geldiğinde seni arayalım. İstersen doğrudan e-posta da gönderebilirsin.'}
       </PageHead>
       <LeadSection source={pilot ? 'pilot' : 'demo'} />
     </>
@@ -240,12 +255,13 @@ export function Dealer() {
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     if (f.website || Date.now() - opened.current < 3000) { setS({ kind: 'err', text: 'Form çok hızlı gönderildi. Birkaç saniye sonra tekrar dene.' }); return }
     const payload = { companyName: f.companyName, contactName: f.contactName, email: f.email, phone: f.phone, city: f.city, experience: f.experience || undefined, message: f.message || undefined }
-    if (!HAS_API) {
-      window.location.href = mailtoHref(SITE.email, 'BeeBak bayilik başvurusu', [`Firma / birlik: ${payload.companyName}`, `Yetkili: ${payload.contactName}`, `E-posta: ${payload.email}`, `Telefon: ${payload.phone}`, `İl: ${payload.city}`, payload.experience ? `Deneyim: ${payload.experience}` : '', payload.message ?? ''])
+    const fields: Field[] = [['Firma / birlik', payload.companyName], ['Yetkili', payload.contactName], ['E-posta', payload.email], ['Telefon', payload.phone], ['İl', payload.city], ['Deneyim', payload.experience ?? ''], ['Mesaj', payload.message ?? '']]
+    if (!CAN_SEND) {
+      window.location.href = mailtoHref(SITE.email, 'BeeBak bayilik başvurusu', fieldLines(fields))
       setS({ kind: 'mail' }); return
     }
     setS({ kind: 'sending' })
-    const r = await postPublic('/public/dealer-application', payload)
+    const r = await sendForm('/public/dealer-application', payload, 'BeeBak bayilik başvurusu', fields)
     setS(r.ok ? { kind: 'ok' } : { kind: 'err', text: r.message })
   }
   return (
@@ -306,7 +322,7 @@ export function Kvkk() {
           <h2>Tanıtım iletileri</h2>
           <p>Kampanya ve duyuru iletileri yalnızca ayrıca izin verdiysen gönderilir. Bu izni dilediğin zaman geri alabilirsin.</p>
           <h2>Kimlerle paylaşıyoruz?</h2>
-          <p>Verilerin, hizmeti sunmak için çalıştığımız barındırma ve altyapı sağlayıcıları dışında üçüncü kişilerle paylaşılmaz. Arılığının konumu başkalarına gösterilmez. Bölgesel özetlerde yalnızca izin veren arıcıların verileri, kimliği belli olmayacak şekilde toplu olarak kullanılır.</p>
+          <p>Verilerin, hizmeti sunmak için çalıştığımız barındırma, form iletimi ve altyapı sağlayıcıları dışında üçüncü kişilerle paylaşılmaz. Arılığının konumu başkalarına gösterilmez. Bölgesel özetlerde yalnızca izin veren arıcıların verileri, kimliği belli olmayacak şekilde toplu olarak kullanılır.</p>
           <h2>Site kullanım istatistikleri</h2>
           <p>Yalnızca izin verirsen anonim kullanım istatistikleri toplanır. Form bilgilerin ve hesaplayıcıya girdiğin rakamlar istatistik servislerine gönderilmez.</p>
           <h2>Hakların</h2>
