@@ -260,9 +260,15 @@ export function TrustSection({ headingLevel = 'h2' }: { headingLevel?: 'h2' }) {
         <div className="founders">
           {FOUNDERS.map((f) => (
             <article className="founder" key={f.name}>
-              <div className="av" aria-hidden>{f.initials}</div>
-              <div><h3>{f.name}</h3><p className="role">{f.role}</p><p>{f.bio}</p>
-                <a className="slink" href={f.linkedin} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', marginTop: 12, minHeight: 44, alignItems: 'center' }}>LinkedIn profili<span className="sr-only"> ({f.name}, yeni sekmede açılır)</span> <ArrowRight size={18} aria-hidden /></a>
+              <picture><source type="image/webp" srcSet={`/img/${f.photo}.webp`} /><img className="av" src={`/img/${f.photo}.jpg`} alt={`${f.name} portresi`} width={96} height={96} loading="lazy" decoding="async" /></picture>
+              <div>
+                <div className="founder-top">
+                  <div><h3>{f.name}</h3><p className="role">{f.role}</p></div>
+                  <a className="icon-btn" href={f.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${f.name} LinkedIn profili (yeni sekmede açılır)`} title="LinkedIn profili">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.83v1.54h.05c.53-1 1.84-1.8 3.62-1.8 3.87 0 4.5 2.4 4.5 5.6V21h-4v-5.2c0-1.3-.03-2.9-1.8-2.9s-2.2 1.4-2.2 2.8V21h-4V9.75Z" /></svg>
+                  </a>
+                </div>
+                <p>{f.bio}</p>
               </div>
             </article>
           ))}

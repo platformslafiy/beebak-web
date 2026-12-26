@@ -314,8 +314,11 @@ body { margin: 0; }
 
 /* Güven */
 .founders { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.founder { display: grid; grid-template-columns: 84px 1fr; gap: 20px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; }
-.founder .av { width: 84px; height: 84px; border-radius: 50%; background: var(--forest); color: var(--honey); display: grid; place-items: center; font-size: 28px; font-weight: 800; }
+.founder { display: grid; grid-template-columns: 96px 1fr; gap: 20px; background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; }
+.founder .av { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: var(--sage); border: 2px solid var(--line); display: block; }
+.founder-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.icon-btn { flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r); border: 2px solid var(--forest); color: var(--forest); background: transparent; transition: background .15s, color .15s; }
+.icon-btn:hover { background: var(--forest); color: #fff; }
 .founder h3 { font-size: 22px; }
 .founder .role { font-weight: 700; color: var(--green); font-size: 16px; margin: 4px 0 10px; }
 .founder p:last-of-type { margin: 0; font-size: 17px; }
