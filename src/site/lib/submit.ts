@@ -44,7 +44,10 @@ export async function sendForm(path: string, payload: Record<string, unknown>, s
       ? { access_key: RELAY_KEY, subject, from_name: 'BeeBak sitesi' }
       : { _subject: subject, _captcha: 'false', _template: 'table' }
     for (const [l, v] of fields) if (v) body[l] = v
-    const res = await fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal })
+    // Form verisi olarak gönderilir: tarayıcı ön istek (preflight) yapmaz, servis korumalarına takılma olasılığı azalır.
+    const data = new FormData()
+    for (const [k, v] of Object.entries(body)) data.append(k, v)
+    const res = await fetch(RELAY, { method: 'POST', headers: { Accept: 'application/json' }, body: data, signal: ctrl.signal })
     const json = (await res.json().catch(() => null)) as { success?: boolean | string } | null
     if (res.ok && json && String(json.success) === 'true') return { ok: true }
     if (res.status === 429) return { ok: false, message: 'Kısa sürede çok fazla deneme yapıldı. Lütfen bir dakika sonra tekrar dene.' }
