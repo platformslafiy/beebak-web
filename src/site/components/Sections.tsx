@@ -261,7 +261,9 @@ export function TrustSection({ headingLevel = 'h2' }: { headingLevel?: 'h2' }) {
           {FOUNDERS.map((f) => (
             <article className="founder" key={f.name}>
               <div className="av" aria-hidden>{f.initials}</div>
-              <div><h3>{f.name}</h3><p className="role">{f.role}</p><p>{f.bio}</p></div>
+              <div><h3>{f.name}</h3><p className="role">{f.role}</p><p>{f.bio}</p>
+                <a className="slink" href={f.linkedin} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', marginTop: 12, minHeight: 44, alignItems: 'center' }}>LinkedIn profili<span className="sr-only"> ({f.name}, yeni sekmede açılır)</span> <ArrowRight size={18} aria-hidden /></a>
+              </div>
             </article>
           ))}
         </div>

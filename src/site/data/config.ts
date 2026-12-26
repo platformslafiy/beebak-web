@@ -210,8 +210,8 @@ export const FAQ: { q: string; a: string }[] = [
 
 // ------------------------------------------------------------------ Kurucular
 export const FOUNDERS = [
-  { initials: 'BY', name: 'Birol Yılmazer', role: 'Kurucu Ortak | İş Zekâsı ve Yapay Zekâ Lideri', bio: 'Kurumsal teknoloji danışmanlığında 16 yıllık deneyime sahip. BeeBak’ın sensör, veri ve yapay zekâ teknolojilerinin geliştirilmesine liderlik ediyor.' },
-  { initials: 'CS', name: 'Cihan Saymaz', role: 'Kurucu Ortak | İş Geliştirme Direktörü', bio: 'Veri ve yapay zekâ alanında 15 yıllık deneyime sahip. Tarımsal üretim deneyimiyle teknolojiyi üreticinin ekonomik ihtiyaçlarıyla buluşturuyor.' },
+  { initials: 'BY', name: 'Birol Yılmazer', linkedin: 'https://www.linkedin.com/in/birolyilmazer', role: 'Kurucu Ortak | İş Zekâsı ve Yapay Zekâ Lideri', bio: 'Kurumsal teknoloji danışmanlığında 16 yıllık deneyime sahip. BeeBak’ın sensör, veri ve yapay zekâ teknolojilerinin geliştirilmesine liderlik ediyor.' },
+  { initials: 'CS', name: 'Cihan Saymaz', linkedin: 'https://www.linkedin.com/in/cihansaymaz/', role: 'Kurucu Ortak | İş Geliştirme Direktörü', bio: 'Veri ve yapay zekâ alanında 15 yıllık deneyime sahip. Tarımsal üretim deneyimiyle teknolojiyi üreticinin ekonomik ihtiyaçlarıyla buluşturuyor.' },
 ]
 
 // ------------------------------------------------------------------ Gezinme ve sayfa başlıkları
