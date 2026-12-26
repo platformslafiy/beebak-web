@@ -39,8 +39,10 @@ export async function sendForm(path: string, payload: Record<string, unknown>, s
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 20000)
   try {
-    const body: Record<string, string> = { subject, _subject: subject, _captcha: 'false', _template: 'table', from_name: 'BeeBak sitesi' }
-    if (RELAY_KEY) body.access_key = RELAY_KEY
+    // Web3Forms `access_key` + `subject` bekler; FormSubmit ise `_` ile başlayan ayar alanlarını.
+    const body: Record<string, string> = RELAY_KEY
+      ? { access_key: RELAY_KEY, subject, from_name: 'BeeBak sitesi' }
+      : { _subject: subject, _captcha: 'false', _template: 'table' }
     for (const [l, v] of fields) if (v) body[l] = v
     const res = await fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal })
     const json = (await res.json().catch(() => null)) as { success?: boolean | string } | null
