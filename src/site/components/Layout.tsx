@@ -85,7 +85,6 @@ export function SiteLayout() {
               {n.children.map((c) => <Link key={c.to} to={c.to} className="sub">{c.label}</Link>)}
             </div>
           ) : <Link key={n.to} to={n.to}>{n.label}</Link>)}
-          <Link to="/bayilik">Bayilik Başvurusu</Link>
           <Link to="/iletisim" className="sbtn primary block">Erken Erişim Programına Katıl</Link>
           <a href="/panel" className="sbtn line block"><LogIn size={20} aria-hidden /> Bayi ve Yönetici Paneli Girişi</a>
         </nav>

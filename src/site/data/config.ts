@@ -215,6 +215,7 @@ export const FOUNDERS = [
 ]
 
 // ------------------------------------------------------------------ Gezinme ve sayfa başlıkları
+// Masaüstü üst menü ve mobil menü bu tek listeden üretilir; ikisi her zaman aynı kalır.
 export const NAV = [
   { to: '/', label: 'Ana Sayfa' },
   { to: '/nasil-calisir', label: 'Nasıl Çalışır?' },
@@ -224,6 +225,7 @@ export const NAV = [
   { to: '/sss', label: 'Sıkça Sorulan Sorular' },
   { to: '/hakkimizda', label: 'Hakkımızda' },
   { to: '/iletisim', label: 'İletişim' },
+  { to: '/bayilik', label: 'Bayilik' },
 ] as const
 
 export interface Seo { title: string; description: string }
