@@ -34,6 +34,7 @@ Bu değerler tarayıcıya giden pakete gömülür; **gizli anahtar koymayın**.
 | Değişken | Ne yapar | Boşsa |
 |---|---|---|
 | `VITE_API_URL` | Backend adresi (ör. `https://api.beebak.com/api/v1`) | Formlar ziyaretçinin e‑posta uygulamasını açar ve "gönderildi" demez; panel demo modunda çalışır |
+| `VITE_FORM_ENDPOINT`, `VITE_FORM_ACCESS_KEY` | Backend yokken formları doğrudan e‑posta kutusuna ileten servis adresi ve herkese açık form anahtarı (ör. Web3Forms) | Formlar ziyaretçinin e‑posta uygulamasını açar |
 | `VITE_WHATSAPP_NUMBER` | WhatsApp numarası, yalnız rakam (ör. `905xxxxxxxxx`) | WhatsApp düğmeleri hiç gösterilmez |
 | `VITE_USD_TRY`, `VITE_USD_TRY_DATE` | Hesaplayıcının varsayılan dolar kuru ve tarihi | Kullanıcı kuru kendi girer; girene kadar sonuç dolar kalır |
 | `VITE_GA_ID` | Google Analytics 4 ölçüm kimliği | Hiçbir istatistik toplanmaz, izin çubuğu çıkmaz |

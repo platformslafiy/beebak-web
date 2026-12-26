@@ -419,10 +419,10 @@ body { margin: 0; }
   .hdr nav.main { display: none; }
   .burger { display: inline-flex; }
   .mnav.open { display: block; position: fixed; inset: 72px 0 0 0; background: #fff; overflow-y: auto; padding: 12px 20px 120px; z-index: 39; }
-  .mnav a { display: block; padding: 15px 8px; font-weight: 800; font-size: 19px; color: var(--forest); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .mnav a:not(.sbtn) { display: block; padding: 15px 8px; font-weight: 800; font-size: 19px; color: var(--forest); text-decoration: none; border-bottom: 1px solid var(--line); }
   .mnav a.sub { padding-left: 24px; font-weight: 700; font-size: 17.5px; color: var(--text); }
   .mnav .grp { padding: 16px 8px 4px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
-  .mnav .sbtn { margin-top: 18px; border-bottom: 0; }
+  .mnav .sbtn { margin-top: 18px; font-size: 19px; }
 }
 @media (max-width: 940px) {
   .hero-grid, .value-grid, .pillar, .rota, .calc, .phone-sec, .lead-grid, .founders { grid-template-columns: 1fr; }

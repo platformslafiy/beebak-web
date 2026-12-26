@@ -13,11 +13,11 @@ export function LeadSection({ source }: { source?: 'demo' | 'pilot' }) {
     <section className="sec off" id="talep" aria-labelledby="lead-h">
       <div className="wrap lead-grid">
         <div>
-          <span className="eyebrow">{source === 'pilot' ? 'Pilot program' : 'Ücretsiz görüşme'}</span>
-          <h2 id="lead-h">Arılığın için BeeBak'ı birlikte değerlendirelim.</h2>
-          <p className="lead" style={{ marginTop: 18 }}>Kovan sayını ve üretim şeklini paylaş. Sana uygun sistemi birlikte belirleyelim.</p>
+          <span className="eyebrow">{source === 'pilot' ? 'Pilot program' : 'Erken erişim programı'}</span>
+          <h2 id="lead-h">BeeBak'ı ilk kullanan arıcılardan biri ol.</h2>
+          <p className="lead" style={{ marginTop: 18 }}>Kovan sayını ve üretim şeklini paylaş, erken erişim listesine gir. Sıra sana geldiğinde sana uygun sistemi birlikte belirleyelim.</p>
           <ul className="perks" style={{ flexDirection: 'column', gap: 10, marginTop: 24 }}>
-            <li><Check size={20} aria-hidden />Görüşme ücretsizdir, satın alma zorunluluğu yoktur.</li>
+            <li><Check size={20} aria-hidden />Başvuru ücretsizdir, satın alma zorunluluğu yoktur.</li>
             <li><Check size={20} aria-hidden />Kovan sayına göre uygun paketi birlikte seçeriz.</li>
             <li><Check size={20} aria-hidden />Kazanç hesabını kendi rakamlarınla birlikte yaparız.</li>
           </ul>
