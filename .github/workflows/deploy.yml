@@ -35,7 +35,8 @@ jobs:
           VITE_WHATSAPP_NUMBER: ${{ vars.VITE_WHATSAPP_NUMBER }}
           VITE_USD_TRY: ${{ vars.VITE_USD_TRY }}
           VITE_USD_TRY_DATE: ${{ vars.VITE_USD_TRY_DATE }}
-          VITE_GA_ID: ${{ vars.VITE_GA_ID }}
+          # Ölçüm kimliği gizli değildir; her ziyaretçinin tarayıcısında görünür.
+          VITE_GA_ID: ${{ vars.VITE_GA_ID || 'G-8MRBY4GKW0' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
